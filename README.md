@@ -1,2 +1,2 @@
 # Pizza_Clicker
-Click the pizza for money. Use money for upgrades.
+▶️ [Play it here](https://tobynguyen2015.github.io/Pizza_Clicker/)
