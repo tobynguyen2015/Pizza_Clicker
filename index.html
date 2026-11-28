@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Page</title>
+  <script src="script.js" defer></script>
+</head>
+<style>
+#text {
+  font-size: 24px;
+  text-align: center;
+}
+
+.img-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.2s;
+}
+
+.img-btn:hover {
+  opacity: 0.8;
+}
+
+.img-btn:active {
+  transform: translate(-50%, -50%) scale(0.9);
+}
+
+.shop-left,
+.shop-right {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  width: 420px;
+  padding: 60px 10px 10px;
+  background: rgba(255, 255, 255, 0.95);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;          /* scroll if there are lots of buttons */
+  transition: transform 0.3s ease;
+  z-index: 10;
+}
+
+/* Hidden off-screen to start */
+.shop-left  { left: 0;  transform: translateX(-100%); }
+.shop-right { right: 0; transform: translateX(100%); }
+
+/* Slid in */
+.shop-left.open,
+.shop-right.open {
+  transform: translateX(0);
+}
+
+/* Toggle buttons in the top corners */
+.toggle {
+  position: fixed;
+  top: 10px;
+  z-index: 20;
+  padding: 8px 14px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+#leftToggle  { left: 10px; }
+#rightToggle { right: 10px; }
+
+.topping {
+  position: absolute;
+  display: none;
+}
+
+
+
+
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;     /* centers left to right */
+}
+</style>
+<body>
+  <h1>Click for money! Use money for a better pizza!</h1>
+  <button id="imgBtn" class="img-btn">
+    <img src="pizza.png" id="pizzaImg" alt="pizza" width="500">
+    <!-- 1. Extra Cheese -->
+    <img src="extracheese.png" alt="extra cheese" id="extracheeseone" class="topping" width="100">
+    <img src="extracheese.png" alt="extra cheese" id="extracheesetwo" class="topping" width="100">
+    <img src="extracheese.png" alt="extra cheese" id="extracheesethree" class="topping" width="100">
+    <img src="extracheese.png" alt="extra cheese" id="extracheesefour" class="topping" width="100">
+    <img src="extracheese.png" alt="extra cheese" id="extracheesefive" class="topping" width="100">
+    <img src="extracheese.png" alt="extra cheese" id="extracheesesix" class="topping" width="100">
+
+    <!-- 2. Tomato -->
+    <img src="tomato.png" alt="tomato" id="tomatoone" class="topping" width="100">
+    <img src="tomato.png" alt="tomato" id="tomatotwo" class="topping" width="100">
+    <img src="tomato.png" alt="tomato" id="tomatothree" class="topping" width="100">
+    <img src="tomato.png" alt="tomato" id="tomatofour" class="topping" width="100">
+    <img src="tomato.png" alt="tomato" id="tomatofive" class="topping" width="100">
+    <img src="tomato.png" alt="tomato" id="tomatosix" class="topping" width="100">
+
+    <!-- 3. Onion -->
+    <img src="onion.png" alt="onion" id="onionone" class="topping" width="100">
+    <img src="onion.png" alt="onion" id="oniontwo" class="topping" width="100">
+    <img src="onion.png" alt="onion" id="onionthree" class="topping" width="100">
+    <img src="onion.png" alt="onion" id="onionfour" class="topping" width="100">
+    <img src="onion.png" alt="onion" id="onionfive" class="topping" width="100">
+    <img src="onion.png" alt="onion" id="onionsix" class="topping" width="100">
+
+    <!-- 4. Bell Pepper -->
+    <img src="bellpepper.png" alt="bell pepper" id="bellpepperone" class="topping" width="100">
+    <img src="bellpepper.png" alt="bell pepper" id="bellpeppertwo" class="topping" width="100">
+    <img src="bellpepper.png" alt="bell pepper" id="bellpepperthree" class="topping" width="100">
+    <img src="bellpepper.png" alt="bell pepper" id="bellpepperfour" class="topping" width="100">
+    <img src="bellpepper.png" alt="bell pepper" id="bellpepperfive" class="topping" width="100">
+    <img src="bellpepper.png" alt="bell pepper" id="bellpeppersix" class="topping" width="100">
+
+    <!-- 5. Mushroom -->
+    <img src="mushroom.png" alt="mushroom" id="mushroomone" class="topping" width="100">
+    <img src="mushroom.png" alt="mushroom" id="mushroomtwo" class="topping" width="100">
+    <img src="mushroom.png" alt="mushroom" id="mushroomthree" class="topping" width="100">
+    <img src="mushroom.png" alt="mushroom" id="mushroomfour" class="topping" width="100">
+    <img src="mushroom.png" alt="mushroom" id="mushroomfive" class="topping" width="100">
+    <img src="mushroom.png" alt="mushroom" id="mushroomsix" class="topping" width="100">
+
+    <!-- 6. Black Olive -->
+    <img src="blackolive.png" alt="black olive" id="blackoliveone" class="topping" width="100">
+    <img src="blackolive.png" alt="black olive" id="blackolivetwo" class="topping" width="100">
+    <img src="blackolive.png" alt="black olive" id="blackolivethree" class="topping" width="100">
+    <img src="blackolive.png" alt="black olive" id="blackolivefour" class="topping" width="100">
+    <img src="blackolive.png" alt="black olive" id="blackolivefive" class="topping" width="100">
+    <img src="blackolive.png" alt="black olive" id="blackolivesix" class="topping" width="100">
+
+    <!-- 7. Pineapple -->
+    <img src="pineapple.png" alt="pineapple" id="pineappleone" class="topping" width="100">
+    <img src="pineapple.png" alt="pineapple" id="pineappletwo" class="topping" width="100">
+    <img src="pineapple.png" alt="pineapple" id="pineapplethree" class="topping" width="100">
+    <img src="pineapple.png" alt="pineapple" id="pineapplefour" class="topping" width="100">
+    <img src="pineapple.png" alt="pineapple" id="pineapplefive" class="topping" width="100">
+    <img src="pineapple.png" alt="pineapple" id="pineapplesix" class="topping" width="100">
+
+    <!-- 8. Spinach -->
+    <img src="spinach.png" alt="spinach" id="spinachone" class="topping" width="100">
+    <img src="spinach.png" alt="spinach" id="spinachtwo" class="topping" width="100">
+    <img src="spinach.png" alt="spinach" id="spinachthree" class="topping" width="100">
+    <img src="spinach.png" alt="spinach" id="spinachfour" class="topping" width="100">
+    <img src="spinach.png" alt="spinach" id="spinachfive" class="topping" width="100">
+    <img src="spinach.png" alt="spinach" id="spinachsix" class="topping" width="100">
+
+    <!-- 9. Jalapeños -->
+    <img src="jalapenos.png" alt="jalapeños" id="jalapenosone" class="topping" width="100">
+    <img src="jalapenos.png" alt="jalapeños" id="jalapenostwo" class="topping" width="100">
+    <img src="jalapenos.png" alt="jalapeños" id="jalapenosthree" class="topping" width="100">
+    <img src="jalapenos.png" alt="jalapeños" id="jalapenosfour" class="topping" width="100">
+    <img src="jalapenos.png" alt="jalapeños" id="jalapenosfive" class="topping" width="100">
+    <img src="jalapenos.png" alt="jalapeños" id="jalapenossix" class="topping" width="100">
+
+    <!-- 10. Pepperoni -->
+    <img src="pepperoni.png" alt="pepperoni" id="pepperonione" class="topping" width="100">
+    <img src="pepperoni.png" alt="pepperoni" id="pepperonitwo" class="topping" width="100">
+    <img src="pepperoni.png" alt="pepperoni" id="pepperonithree" class="topping" width="100">
+    <img src="pepperoni.png" alt="pepperoni" id="pepperonifour" class="topping" width="100">
+    <img src="pepperoni.png" alt="pepperoni" id="pepperonifive" class="topping" width="100">
+    <img src="pepperoni.png" alt="pepperoni" id="pepperonisix" class="topping" width="100">
+
+    <!-- 11. Ham -->
+    <img src="ham.png" alt="ham" id="hamone" class="topping" width="100">
+    <img src="ham.png" alt="ham" id="hamtwo" class="topping" width="100">
+    <img src="ham.png" alt="ham" id="hamthree" class="topping" width="100">
+    <img src="ham.png" alt="ham" id="hamfour" class="topping" width="100">
+    <img src="ham.png" alt="ham" id="hamfive" class="topping" width="100">
+    <img src="ham.png" alt="ham" id="hamsix" class="topping" width="100">
+
+    <!-- 12. Bacon -->
+    <img src="bacon.png" alt="bacon" id="baconone" class="topping" width="100">
+    <img src="bacon.png" alt="bacon" id="bacontwo" class="topping" width="100">
+    <img src="bacon.png" alt="bacon" id="baconthree" class="topping" width="100">
+    <img src="bacon.png" alt="bacon" id="baconfour" class="topping" width="100">
+    <img src="bacon.png" alt="bacon" id="baconfive" class="topping" width="100">
+    <img src="bacon.png" alt="bacon" id="baconsix" class="topping" width="100">
+
+    <!-- 13. Sausage -->
+    <img src="sausage.png" alt="sausage" id="sausageone" class="topping" width="100">
+    <img src="sausage.png" alt="sausage" id="sausagetwo" class="topping" width="100">
+    <img src="sausage.png" alt="sausage" id="sausagethree" class="topping" width="100">
+    <img src="sausage.png" alt="sausage" id="sausagefour" class="topping" width="100">
+    <img src="sausage.png" alt="sausage" id="sausagefive" class="topping" width="100">
+    <img src="sausage.png" alt="sausage" id="sausagesix" class="topping" width="100">
+
+    <!-- 14. Chicken -->
+    <img src="chicken.png" alt="chicken" id="chickenone" class="topping" width="100">
+    <img src="chicken.png" alt="chicken" id="chickentwo" class="topping" width="100">
+    <img src="chicken.png" alt="chicken" id="chickenthree" class="topping" width="100">
+    <img src="chicken.png" alt="chicken" id="chickenfour" class="topping" width="100">
+    <img src="chicken.png" alt="chicken" id="chickenfive" class="topping" width="100">
+    <img src="chicken.png" alt="chicken" id="chickensix" class="topping" width="100">
+
+    <!-- 15. Ground Beef -->
+    <img src="groundbeef.png" alt="ground beef" id="groundbeefone" class="topping" width="100">
+    <img src="groundbeef.png" alt="ground beef" id="groundbeeftwo" class="topping" width="100">
+    <img src="groundbeef.png" alt="ground beef" id="groundbeefthree" class="topping" width="100">
+    <img src="groundbeef.png" alt="ground beef" id="groundbeeffour" class="topping" width="100">
+    <img src="groundbeef.png" alt="ground beef" id="groundbeeffive" class="topping" width="100">
+    <img src="groundbeef.png" alt="ground beef" id="groundbeefsix" class="topping" width="100">
+
+    <!-- 16. Salami -->
+    <img src="salami.png" alt="salami" id="salamione" class="topping" width="100">
+    <img src="salami.png" alt="salami" id="salamitwo" class="topping" width="100">
+    <img src="salami.png" alt="salami" id="salamithree" class="topping" width="100">
+    <img src="salami.png" alt="salami" id="salamifour" class="topping" width="100">
+    <img src="salami.png" alt="salami" id="salamifive" class="topping" width="100">
+    <img src="salami.png" alt="salami" id="salamisix" class="topping" width="100">
+
+    <!-- 17. Cheddar Cheese -->
+    <img src="cheddarcheese.png" alt="cheddar cheese" id="cheddarcheeseone" class="topping" width="100">
+    <img src="cheddarcheese.png" alt="cheddar cheese" id="cheddarcheesetwo" class="topping" width="100">
+    <img src="cheddarcheese.png" alt="cheddar cheese" id="cheddarcheesethree" class="topping" width="100">
+    <img src="cheddarcheese.png" alt="cheddar cheese" id="cheddarcheesefour" class="topping" width="100">
+    <img src="cheddarcheese.png" alt="cheddar cheese" id="cheddarcheesefive" class="topping" width="100">
+    <img src="cheddarcheese.png" alt="cheddar cheese" id="cheddarcheesesix" class="topping" width="100">
+
+    <!-- 18. Feta Cheese -->
+    <img src="fetacheese.png" alt="feta cheese" id="fetacheeseone" class="topping" width="100">
+    <img src="fetacheese.png" alt="feta cheese" id="fetacheesetwo" class="topping" width="100">
+    <img src="fetacheese.png" alt="feta cheese" id="fetacheesethree" class="topping" width="100">
+    <img src="fetacheese.png" alt="feta cheese" id="fetacheesefour" class="topping" width="100">
+    <img src="fetacheese.png" alt="feta cheese" id="fetacheesefive" class="topping" width="100">
+    <img src="fetacheese.png" alt="feta cheese" id="fetacheesesix" class="topping" width="100">
+
+    <!-- 19. Ricotta Cheese -->
+    <img src="ricottacheese.png" alt="ricotta cheese" id="ricottacheeseone" class="topping" width="100">
+    <img src="ricottacheese.png" alt="ricotta cheese" id="ricottacheesetwo" class="topping" width="100">
+    <img src="ricottacheese.png" alt="ricotta cheese" id="ricottacheesethree" class="topping" width="100">
+    <img src="ricottacheese.png" alt="ricotta cheese" id="ricottacheesefour" class="topping" width="100">
+    <img src="ricottacheese.png" alt="ricotta cheese" id="ricottacheesefive" class="topping" width="100">
+    <img src="ricottacheese.png" alt="ricotta cheese" id="ricottacheesesix" class="topping" width="100">
+
+    <!-- 20. Fresh Mozzarella -->
+    <img src="mozzarella.png" alt="fresh mozzarella" id="mozzarellaone" class="topping" width="100">
+    <img src="mozzarella.png" alt="fresh mozzarella" id="mozzarellatwo" class="topping" width="100">
+    <img src="mozzarella.png" alt="fresh mozzarella" id="mozzarellathree" class="topping" width="100">
+    <img src="mozzarella.png" alt="fresh mozzarella" id="mozzarellafour" class="topping" width="100">
+    <img src="mozzarella.png" alt="fresh mozzarella" id="mozzarellafive" class="topping" width="100">
+    <img src="mozzarella.png" alt="fresh mozzarella" id="mozzarellasix" class="topping" width="100">
+
+    <!-- 21. Smoked Salmon -->
+    <img src="salmon.png" alt="smoked salmon" id="salmonone" class="topping" width="100">
+    <img src="salmon.png" alt="smoked salmon" id="salmontwo" class="topping" width="100">
+    <img src="salmon.png" alt="smoked salmon" id="salmonthree" class="topping" width="100">
+    <img src="salmon.png" alt="smoked salmon" id="salmonfour" class="topping" width="100">
+    <img src="salmon.png" alt="smoked salmon" id="salmonfive" class="topping" width="100">
+    <img src="salmon.png" alt="smoked salmon" id="salmonsix" class="topping" width="100">
+
+    <!-- 22. Truffle Mushrooms -->
+    <img src="truffle.png" alt="truffle mushrooms" id="truffleone" class="topping" width="100">
+    <img src="truffle.png" alt="truffle mushrooms" id="truffletwo" class="topping" width="100">
+    <img src="truffle.png" alt="truffle mushrooms" id="trufflethree" class="topping" width="100">
+    <img src="truffle.png" alt="truffle mushrooms" id="trufflefour" class="topping" width="100">
+    <img src="truffle.png" alt="truffle mushrooms" id="trufflefive" class="topping" width="100">
+    <img src="truffle.png" alt="truffle mushrooms" id="trufflesix" class="topping" width="100">
+
+    <!-- 23. Caviar -->
+    <img src="caviar.png" alt="caviar" id="caviarone" class="topping" width="100">
+    <img src="caviar.png" alt="caviar" id="caviartwo" class="topping" width="100">
+    <img src="caviar.png" alt="caviar" id="caviarthree" class="topping" width="100">
+    <img src="caviar.png" alt="caviar" id="caviarfour" class="topping" width="100">
+    <img src="caviar.png" alt="caviar" id="caviarfive" class="topping" width="100">
+    <img src="caviar.png" alt="caviar" id="caviarsix" class="topping" width="100">
+
+    <!-- 24. Lobster -->
+    <img src="lobster.png" alt="lobster" id="lobsterone" class="topping" width="100">
+    <img src="lobster.png" alt="lobster" id="lobstertwo" class="topping" width="100">
+    <img src="lobster.png" alt="lobster" id="lobsterthree" class="topping" width="100">
+    <img src="lobster.png" alt="lobster" id="lobsterfour" class="topping" width="100">
+    <img src="lobster.png" alt="lobster" id="lobsterfive" class="topping" width="100">
+    <img src="lobster.png" alt="lobster" id="lobstersix" class="topping" width="100">
+
+    <!-- 25. Edible Gold Flakes -->
+    <img src="ediblegoldflakes.png" alt="edible gold flakes" id="ediblegoldflakesone" class="topping" width="100">
+    <img src="ediblegoldflakes.png" alt="edible gold flakes" id="ediblegoldflakestwo" class="topping" width="100">
+    <img src="ediblegoldflakes.png" alt="edible gold flakes" id="ediblegoldflakesthree" class="topping" width="100">
+    <img src="ediblegoldflakes.png" alt="edible gold flakes" id="ediblegoldflakesfour" class="topping" width="100">
+    <img src="ediblegoldflakes.png" alt="edible gold flakes" id="ediblegoldflakesfive" class="topping" width="100">
+    <img src="ediblegoldflakes.png" alt="edible gold flakes" id="ediblegoldflakessix" class="topping" width="100">
+  </button>
+  <p id="text"></p>
+  <button id="leftToggle" class="toggle">Money per click upgrades</button>
+  <button id="rightToggle" class="toggle">Money per second upgrades</button>
+  <div class="shop-left">
+    <button id="extracheeseBtn">Extra Cheese: +1 per click (Cost: <span id="extracheeseCost">50</span>)</button>
+    <button id="tomatoBtn">Tomato: +3 per click (Cost: <span id="tomatoCost">200</span>)</button>
+    <button id="onionBtn">Onion: +10 per click (Cost: <span id="onionCost">2,500/2.5K</span>)</button>
+    <button id="bellpepperBtn">Bell Pepper: +25 per click (Cost: <span id="bellpepperCost">7,500/7.5K</span>)</button>
+    <button id="mushroomBtn">Mushroom: +100 per click (Cost: <span id="mushroomCost">30,000/30K</span>)</button>
+    <button id="blackoliveBtn">Black Olive: +500 per click (Cost: <span id="blackoliveCost">175,000/175K</span>)</button>
+    <button id="pineappleBtn">Pineapple: +2,000/2K per click (Cost: <span id="pineappleCost">1,000,000/1M</span>)</button>
+    <button id="spinachBtn">Spinach: +10,000/10K per click (Cost: <span id="spinachCost">7,500,000/7.5M</span>)</button>
+    <button id="jalapenosBtn">Jalapeños: +50,000/50K per click (Cost: <span id="jalapenosCost">50,000,000/50M</span>)</button>
+    <button id="pepperoniBtn">Pepperoni: +300,000/300K per click (Cost: <span id="pepperoniCost">500,000,000/500M</span>)</button>
+    <button id="hamBtn">Ham: +1,000,000/1M per click (Cost: <span id="hamCost">2,500,000,000/2.5B</span>)</button>
+    <button id="baconBtn">Bacon: +5,000,000/5M per click (Cost: <span id="baconCost">15,000,000,000/15B</span>)</button>
+    <button id="sausageBtn">Sausage: +20,000,000/20M per click (Cost: <span id="sausageCost">75,000,000,000/75B</span>)</button>
+    <button id="chickenBtn">Chicken: +100,000,000/100M per click (Cost: <span id="chickenCost">500,000,000,000/500B</span>)</button>
+    <button id="groundbeefBtn">Ground Beef: +350,000,000/350M per click (Cost: <span id="groundbeefCost">2,000,000,000,000/2T</span>)</button>
+    <button id="salamiBtn">Salami: +1,000,000,000/1B per click (Cost: <span id="salamiCost">7,500,000,000,000/7.5T</span>)</button>
+    <button id="cheddarcheeseBtn">Cheddar Cheese: +3,500,000,000/3.5B per click (Cost: <span id="cheddarcheeseCost">30,000,000,000,000/30T</span>)</button>
+    <button id="fetacheeseBtn">Feta Cheese: +15,000,000,000/15B per click (Cost: <span id="fetacheeseCost">150,000,000,000,000/150T</span>)</button>
+    <button id="ricottacheeseBtn">Ricotta Cheese: +50,000,000,000/50B per click (Cost: <span id="ricottacheeseCost">700,000,000,000,000/700T</span>)</button>
+    <button id="mozzarellaBtn">Fresh Mozzarella: +200,000,000,000/200B per click (Cost: <span id="mozzarellaCost">3,000,000,000,000,000/3QA</span>)</button>
+    <button id="salmonBtn">Smoked Salmon: +1,000,000,000,000/1T per click (Cost: <span id="salmonCost">17,500,000,000,000,000/17.5QA</span>)</button>
+    <button id="truffleBtn">Truffle Mushrooms: +4,000,000,000,000/4T per click (Cost: <span id="truffleCost">80,000,000,000,000,000/80QA</span>)</button>
+    <button id="caviarBtn">Caviar: +20,000,000,000,000/20T per click (Cost: <span id="caviarCost">400,000,000,000,000,000/400QA</span>)</button>
+    <button id="lobsterBtn">Lobster: +100,000,000,000,000/100T per click (Cost: <span id="lobsterCost">2,500,000,000,000,000,000/2.5QT</span>)</button>
+    <button id="ediblegoldflakesBtn">Edible Gold Flakes: +1,000,000,000,000,000/1QA per click (Cost: <span id="ediblegoldflakesCost">50,000,000,000,000,000,000/50QT</span>)</button>
+  </div>
+
+  <div class="shop-right">
+    <button id="cashierBtn">Normal Cashier: +1 per second (Cost: <span id="cashierCost">25</span>)</button>
+    <button id="selfPayBtn">Self-Payment: +5 per second (Cost: <span id="selfPayCost">150</span>)</button>
+    <button id="multiBtn">Multi-Station: +20 per second (Cost: <span id="multiCost">1,000/1K</span>)</button>
+    <button id="autoSellBtn">Quick Auto-Sell: +55 per second (Cost: <span id="autoSellCost">3,000/3K</span>)</button>
+    <button id="driveThruBtn">Drive-Thru Window: +220 per second (Cost: <span id="driveThruCost">15,000/15K</span>)</button>
+    <button id="robotBtn">Robot Cashier: +1,000/1K per second (Cost: <span id="robotCost">100,000/100K</span>)</button>
+    <button id="droneBtn">Delivery Drone Fleet: +5,000/5K per second (Cost: <span id="droneCost">750,000/750K</span>)</button>
+    <button id="flashBtn">Flash Delivery: +20,000/20K per second (Cost: <span id="flashCost">3,000,000/3M</span>)</button>
+    <button id="teleporterBtn">Pizza Teleporter: +100,000/100K per second (Cost: <span id="teleporterCost">20,000,000/20M</span>)</button>
+    <button id="cloneBtn">Pizza Cloning Machine 8000: +500,000/500K per second (Cost: <span id="cloneCost">150,000,000/150M</span>)</button>
+    <button id="planetBtn">Pizza Planet Chain: +2,000,000/2M per second (Cost: <span id="planetCost">1,000,000,000/1B</span>)</button>
+    <button id="solarSystemBtn">Solar System Delivery: +10,000,000/10M per second (Cost: <span id="solarSystemCost">7,500,000,000/7.5B</span>)</button>
+    <button id="galaxyBtn">Galactic Pizza Empire: +70,000,000/70M per second (Cost: <span id="galaxyCost">70,000,000,000/70B</span>)</button>
+    <button id="universeBtn">Universal Pizza Network: +500,000,000/500M per second (Cost: <span id="universeCost">750,000,000,000/750B</span>)</button>
+    <button id="interBtn">Interdimensional Pizzeria: +5,000,000,000/5B per second (Cost: <span id="interCost">10,000,000,000,000/10T</span>)</button>
+  </div>
+</body>
+</html>
