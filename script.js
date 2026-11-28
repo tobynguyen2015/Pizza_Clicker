@@ -1,7 +1,7 @@
-var money = 0
-var total_money = 0
-var money_per_click = 1
-var auto_increment = 0
+var money = 0;
+var total_money = 0;
+var money_per_click = 1;
+var auto_increment = 0;
 
 var clickCost = 10;
 var autoCost = 25;
