@@ -3,8 +3,55 @@ var total_money = 0;
 var money_per_click = 1;
 var auto_increment = 0;
 
-var clickCost = 10;
-var autoCost = 25;
+// Current cost and number of purchases for every upgrade button
+let costs = {};
+let levels = {};
+
+let toppingPos = {};
+
+// ===== Save / Load =====
+const SAVE_KEY = "pizzaSave";
+
+function save() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      money,
+      total_money,
+      money_per_click,
+      auto_increment,
+      costs,
+      levels,
+      toppingPos
+    }));
+  } catch (e) {
+    console.warn("Save failed:", e);
+  }
+}
+
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(SAVE_KEY));
+    if (!s) return;
+    money = s.money ?? money;
+    total_money = s.total_money ?? total_money;
+    money_per_click = s.money_per_click ?? money_per_click;
+    auto_increment = s.auto_increment ?? auto_increment;
+    costs = s.costs ?? {};
+    levels = s.levels ?? {};
+    toppingPos = s.toppingPos ?? {};
+  } catch (e) {
+    console.warn("Load failed:", e);
+  }
+}
+
+load(); // must run BEFORE the makeUpgrade(...) lines below
+
+// save every second, plus when the page is hidden or closed
+setInterval(save, 1000);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") save();
+});
+window.addEventListener("pagehide", save);
 
 function Text(...values) {   // ✅ takes any number of values
   document.getElementById("text").innerText = values.join("\n");
@@ -20,21 +67,26 @@ function showStats() {
   Text("Money: " + money, "Money per click: " + money_per_click, "Money per second: " + auto_increment);
 }
 
-function makeUpgrade(btnId, costId, cost, amount, type) {
+function makeUpgrade(btnId, costId, startCost, amount, type) {
+  // use the saved cost if there is one, otherwise the starting cost
+  if (costs[btnId] == null) costs[btnId] = startCost;
+  document.getElementById(costId).textContent = costs[btnId].toLocaleString();
+
   document.getElementById(btnId).addEventListener("click", () => {
+    const cost = costs[btnId];
     if (money >= cost) {
       money -= cost;
       if (type === "click") {
         money_per_click += amount;
-        showStats();
       } else {
         auto_increment += amount;
-        showStats();
       }
-      cost = Math.round(cost * 1.5);
-      document.getElementById(costId).textContent = cost.toLocaleString();
+      costs[btnId] = Math.round(cost * 1.5);
+      levels[btnId] = (levels[btnId] || 0) + 1;
+      document.getElementById(costId).textContent = costs[btnId].toLocaleString();
       showStats();
       showTopping(btnId);
+      save();
     }
   });
 }
@@ -134,14 +186,23 @@ function showTopping(btnId) {
   const cy = p.top - b.top + p.height / 2 + shiftY;
   const maxR = Math.min(p.width, p.height) / 2 - size / 2 - 10;  // 40 = crust
 
-  const angle = Math.random() * 2 * Math.PI;
-  const r = Math.sqrt(Math.random()) * maxR;
+  let pos = toppingPos[list[i]];
 
-  item.style.left = cx + r * Math.cos(angle) - size / 2 + "px";
-  item.style.top  = cy + r * Math.sin(angle) - size / 2 + "px";
+  if (!pos) {
+    // first time: pick a random spot and remember it
+    const angle = Math.random() * 2 * Math.PI;
+    const r = Math.sqrt(Math.random()) * maxR;
+    pos = {
+      left: cx + r * Math.cos(angle) - size / 2,
+      top: cy + r * Math.sin(angle) - size / 2,
+      rotation: Math.random() * 360
+    };
+    toppingPos[list[i]] = pos;
+  }
 
-  const rotation = Math.random() * 360;
-  item.style.transform = `rotate(${rotation}deg)`;
+  item.style.left = pos.left + "px";``
+  item.style.top = pos.top + "px";
+  item.style.transform = `rotate(${pos.rotation}deg)`;
 
   shown[btnId] = i + 1;
 }
@@ -159,4 +220,16 @@ document.getElementById("leftToggle").addEventListener("click", () => {
 
 document.getElementById("rightToggle").addEventListener("click", () => {
   document.querySelector(".shop-right").classList.toggle("open");
+});
+
+// ===== Start =====
+showStats(); // show the loaded numbers right away
+
+// Put back the toppings you already bought (after images load so sizes are known)
+window.addEventListener("load", () => {
+  for (const btnId in levels) {
+    const max = toppings[btnId] ? toppings[btnId].length : 0;
+    const n = Math.min(levels[btnId], max);
+    for (let i = 0; i < n; i++) showTopping(btnId);
+  }
 });
