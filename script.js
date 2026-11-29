@@ -3,6 +3,17 @@ var total_money = 0;
 var money_per_click = 1;
 var auto_increment = 0;
 
+var seconds = 60;   // how often ingredients appear on the belt in seconds
+
+var purchase_belt = false;   // whether the belt has been bought or not
+
+// best money per click upgrade bought
+// 1 = extra cheese, 2 = tomato, 3 = onion, 4 = bell pepper, 5 = mushroom, 6 = black olive, 7 = pineapple, 8 = spinach, 9 = jalapenos, 10 = pepperoni, 11 = ham, 12 = bacon, 13 = sausage, 14 = chicken, 15 = ground beef, 16 = salami, 17 = cheddar cheese, 18 = feta cheese, 19 = ricotta cheese, 20 = mozzarella cheese, 21 = salmon, 22 = truffle, 23 = caviar, 24 = lobster, 25 = edible gold flakes
+var best_click_upgrade = 1;
+
+let clickCount = 0;
+const clickTier = {};   // btnId → its position in the list (1, 2, 3...)
+
 const amounts = {};   // btnId → how much that upgrade gives
 
 // Current cost and number of purchases for every upgrade button
@@ -112,8 +123,10 @@ function sendIngredient(src) {
 }
 // ===== Save / Load =====
 const SAVE_KEY = "pizzaSave";
+let resetting = false;
 
 function save() {
+  if (resetting) return;
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
       money,
@@ -122,7 +135,9 @@ function save() {
       auto_increment,
       costs,
       levels,
-      toppingPos
+      toppingPos,
+      best_click_upgrade,
+      purchase_belt,
     }));
   } catch (e) {
     console.warn("Save failed:", e);
@@ -140,6 +155,8 @@ function load() {
     costs = s.costs ?? {};
     levels = s.levels ?? {};
     toppingPos = s.toppingPos ?? {};
+    best_click_upgrade = s.best_click_upgrade ?? best_click_upgrade;
+    purchase_belt = s.purchase_belt ?? purchase_belt;
   } catch (e) {
     console.warn("Load failed:", e);
   }
@@ -168,10 +185,53 @@ function showStats() {
   Text("Money: " + money, "Money per click: " + money_per_click, "Money per second: " + auto_increment);
 }
 
+let beltTimer = null;
+
+function sendRandomIngredient() {
+  if (best_click_upgrade > 3) {
+    sendIngredient(toppingNum[best_click_upgrade - Math.floor(Math.random() * 4)] + ".png");
+  }
+}
+
+function beltSeconds() {
+  // each level makes the wait 20% shorter, never below 5 seconds
+  return Math.max(5, seconds * Math.pow(0.8, levels.beltSpeedBtn || 0));
+}
+
+function restartBelt() {
+  clearInterval(beltTimer);
+  beltTimer = setInterval(sendRandomIngredient, beltSeconds() * 1000);
+}
+
+function startBelt() {
+  belt.style.display = "block";
+  document.getElementById("beltBtn").style.display = "none";
+  document.getElementById("beltSpeedBtn").style.display = "block";
+  if (beltTimer) return;
+  sendRandomIngredient();
+  beltTimer = setInterval(sendRandomIngredient, beltSeconds() * 1000);
+}
+
+function resetBelt() {
+  purchase_belt = false;
+  delete levels.beltBtn;
+  delete levels.beltSpeedBtn;
+  costs.beltBtn = 5_000_000;
+  costs.beltSpeedBtn = 10_000_000;
+  save();
+  location.reload();
+}
+
+function resetAll() {
+  resetting = true;
+  localStorage.removeItem("pizzaSave");
+  location.reload();
+}
+
 function makeUpgrade(btnId, costId, startCost, amount, type) {
   amounts[btnId] = amount;
-  // use the saved cost if there is one, otherwise the starting cost
-  if (costs[btnId] == null) costs[btnId] = startCost;
+  if (type === "click") clickTier[btnId] = ++clickCount;
+  if (costs[btnId] == null || btnId === "beltBtn") costs[btnId] = startCost;
   document.getElementById(costId).textContent = costs[btnId].toLocaleString();
 
   document.getElementById(btnId).addEventListener("click", () => {
@@ -179,12 +239,16 @@ function makeUpgrade(btnId, costId, startCost, amount, type) {
     if (money >= cost) {
       money -= cost;
       if (type === "click") {
+        best_click_upgrade = Math.max(best_click_upgrade, clickTier[btnId]);
         money_per_click += amount;
-      } else {
+      } else if (type === "auto") {
         auto_increment += amount;
+      } else if (type === "other") {
+        if (btnId === "beltBtn") { purchase_belt = true; startBelt(); }
       }
       costs[btnId] = Math.round(cost * 1.5);
       levels[btnId] = (levels[btnId] || 0) + 1;
+      if (btnId === "beltSpeedBtn") restartBelt();
       document.getElementById(costId).textContent = costs[btnId].toLocaleString();
       showStats();
       showTopping(btnId);
@@ -236,6 +300,38 @@ makeUpgrade("solarSystemBtn", "solarSystemCost", 7_500_000_000, 10_000_000, "aut
 makeUpgrade("galaxyBtn", "galaxyCost", 70_000_000_000, 70_000_000, "auto");
 makeUpgrade("universeBtn", "universeCost", 750_000_000_000, 500_000_000, "auto");
 makeUpgrade("interBtn", "interCost", 10_000_000_000_000, 5_000_000_000, "auto");
+
+// Other upgrades
+makeUpgrade("beltBtn", "beltCost", 5_000_000, 0, "other");
+makeUpgrade("beltSpeedBtn", "beltSpeedCost", 10_000_000, 0, "other");
+
+const toppingNum = {
+  1: "extracheese",
+  2: "tomato",
+  3: "onion",
+  4: "bellpepper",
+  5: "mushroom",
+  6: "blackolive",
+  7: "pineapple",
+  8: "spinach",
+  9: "jalapenos",
+  10: "pepperoni",
+  11: "ham",
+  12: "bacon",
+  13: "sausage",
+  14: "chicken",
+  15: "groundbeef",
+  16: "salami",
+  17: "cheddarcheese",
+  18: "fetacheese",
+  19: "ricottacheese",
+  20: "mozzarella",
+  21: "salmon",
+  22: "truffle",
+  23: "caviar",
+  24: "lobster",
+  25: "ediblegoldflakes",
+}
 
 const toppings = {
   extracheeseBtn: ["extracheeseone", "extracheesetwo", "extracheesethree", "extracheesefour", "extracheesefive", "extracheesesix"],
@@ -337,5 +433,8 @@ window.addEventListener("load", () => {
 });
 
 window.addEventListener("load", () => {
-  sendIngredient("extracheese.png");
+  if (purchase_belt || levels.beltBtn > 0) {
+    purchase_belt = true;
+    startBelt();
+  }
 });
