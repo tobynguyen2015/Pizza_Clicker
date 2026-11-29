@@ -39,7 +39,7 @@
   bottom: 0;
   width: 420px;
   padding: 60px 10px 10px;
-  background: rgba(255, 255, 255, 0.95);
+  background: none;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -75,9 +75,34 @@
   display: none;
 }
 
+#belt {
+  position: fixed;
+  right: -45px;
+  bottom: -35px;
+  width: 600px;      /* belt size */
+  z-index: 1;
+}
+#conveyor {
+  width: 100%;
+  display: block;
+}
+.belt-item {
+  position: absolute;
+  width: 80px;   /* ← change this number until it looks right */
+  transform: translate(-50%, -50%);
+  pointer-events: auto;   /* lets it be clicked */
+  cursor: pointer;
+}
 
-
-
+body {
+  margin: 0;
+  width: 100vw;
+  height: 100vh;
+  background-image: url("background.png");
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
 
 body {
   margin: 0;
@@ -294,6 +319,9 @@ body {
   <p id="text"></p>
   <button id="leftToggle" class="toggle">Money per click upgrades</button>
   <button id="rightToggle" class="toggle">Money per second upgrades</button>
+  <div id="belt">
+    <img src="conveyorbelt.png" alt="conveyor belt" id="conveyor">
+  </div>
   <div class="shop-left">
     <button id="extracheeseBtn">Extra Cheese: +1 per click (Cost: <span id="extracheeseCost">50</span>)</button>
     <button id="tomatoBtn">Tomato: +3 per click (Cost: <span id="tomatoCost">200</span>)</button>

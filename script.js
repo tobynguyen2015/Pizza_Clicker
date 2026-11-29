@@ -3,12 +3,113 @@ var total_money = 0;
 var money_per_click = 1;
 var auto_increment = 0;
 
+const amounts = {};   // btnId → how much that upgrade gives
+
 // Current cost and number of purchases for every upgrade button
 let costs = {};
 let levels = {};
 
 let toppingPos = {};
 
+const belt = document.getElementById("belt");
+
+// Path along the belt, as fractions of its width and height:
+// start at the top-right end → left to the corner → down to the bottom end
+// corner curve settings
+const cornerX = 0.06;   // where the down part is (left/right)
+const topY = 0.08;      // where the top part is (up/down)
+const radius = 0.10;    // how wide the curve is
+const curvePoints = 10; // more = smoother
+
+const beltPath = [[0.95, topY]];   // start at the top-right end
+
+// add points around a quarter circle for the corner
+for (let i = 0; i <= curvePoints; i++) {
+  const a = (Math.PI / 2) * (i / curvePoints);   // 0 → 90 degrees
+  beltPath.push([
+    cornerX + radius - radius * Math.sin(a),
+    topY + radius - radius * Math.cos(a)
+  ]);
+}
+
+beltPath.push([cornerX, 0.93]);    // end at the bottom
+
+let nudgeX = 50;  // + moves right, - moves left
+let nudgeY = 25;  // + moves down,  - moves up
+
+function sendIngredient(src) {
+  const item = document.createElement("img");
+  item.src = src;
+  item.className = "belt-item";
+  belt.appendChild(item);
+  
+  let caught = false;
+  item.addEventListener("click", () => {
+    caught = true;
+    item.remove();
+    money_per_click += amounts[src.replace(".png", "") + "Btn"] || 0;
+    showStats();
+    save();
+  });
+
+  const w = belt.offsetWidth;
+  const h = belt.offsetHeight;
+  const pts = beltPath.map(([px, py]) => [px * w + nudgeX, py * h + nudgeY]);
+
+  const speed = 80;      // pixels per second
+  const stopEarly = 0;  // pixels cut off the end; raise it to disappear sooner
+
+  let total = 0;
+  for (let i = 0; i < pts.length - 1; i++) {
+    total += Math.hypot(pts[i+1][0] - pts[i][0], pts[i+1][1] - pts[i][1]);
+  }
+
+  let seg = 0;
+  let dist = 0;          // set above 0 to start further along the belt
+  let traveled = dist;
+  let last = performance.now();
+
+  // place it on the belt immediately, before the first frame
+  item.style.left = pts[0][0] + "px";
+  item.style.top = pts[0][1] + "px";
+
+  function step(now) {
+    if (caught) return;
+    const move = speed * (now - last) / 1000;
+    last = now;
+    dist += move;
+    traveled += move;
+
+    if (traveled >= total - stopEarly) {
+      item.remove();
+      return;
+    }
+
+    let [x1, y1] = pts[seg];
+    let [x2, y2] = pts[seg + 1];
+    let len = Math.hypot(x2 - x1, y2 - y1);
+
+    while (dist >= len) {
+      dist -= len;
+      seg++;
+      if (seg >= pts.length - 1) {
+        item.remove();
+        return;
+      }
+      [x1, y1] = pts[seg];
+      [x2, y2] = pts[seg + 1];
+      len = Math.hypot(x2 - x1, y2 - y1);
+    }
+
+    const f = dist / len;
+    item.style.left = x1 + (x2 - x1) * f + "px";
+    item.style.top = y1 + (y2 - y1) * f + "px";
+
+    requestAnimationFrame(step);
+  }
+
+  requestAnimationFrame(step);
+}
 // ===== Save / Load =====
 const SAVE_KEY = "pizzaSave";
 
@@ -68,6 +169,7 @@ function showStats() {
 }
 
 function makeUpgrade(btnId, costId, startCost, amount, type) {
+  amounts[btnId] = amount;
   // use the saved cost if there is one, otherwise the starting cost
   if (costs[btnId] == null) costs[btnId] = startCost;
   document.getElementById(costId).textContent = costs[btnId].toLocaleString();
@@ -200,7 +302,7 @@ function showTopping(btnId) {
     toppingPos[list[i]] = pos;
   }
 
-  item.style.left = pos.left + "px";``
+  item.style.left = pos.left + "px";
   item.style.top = pos.top + "px";
   item.style.transform = `rotate(${pos.rotation}deg)`;
 
@@ -232,4 +334,8 @@ window.addEventListener("load", () => {
     const n = Math.min(levels[btnId], max);
     for (let i = 0; i < n; i++) showTopping(btnId);
   }
+});
+
+window.addEventListener("load", () => {
+  sendIngredient("extracheese.png");
 });
